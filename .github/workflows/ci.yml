@@ -35,7 +35,7 @@ jobs:
       - name: Install system packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y protobuf-compiler libwayland-dev libxkbcommon-dev libpixman-1-dev
+          sudo apt-get install -y protobuf-compiler libwayland-dev libxkbcommon-dev libpixman-1-dev libflatpak-dev libglib2.0-dev
       - name: Build
         run: cargo build --locked
       - name: Clippy
