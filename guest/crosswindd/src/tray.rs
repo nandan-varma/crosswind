@@ -352,7 +352,7 @@ fn best_icon(pixmaps: &[(i32, i32, Vec<u8>)]) -> Option<(u32, u32, Vec<u8>)> {
             (valid && data.len() as u64 == u64::from(w) * u64::from(h) * 4).then_some((w, h, data))
         })
         .max_by_key(|(w, h, _)| w * h)
-        .map(|(w, h, data)| (w, h, data.chunks_exact(4).flat_map(|p| [p[1], p[2], p[3], p[0]]).collect()))
+        .map(|(w, h, data)| (w, h, data.as_chunks::<4>().0.iter().flat_map(|p| [p[1], p[2], p[3], p[0]]).collect()))
 }
 
 #[cfg(test)]
