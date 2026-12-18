@@ -27,4 +27,4 @@ default-features = false
 features = ["wayland_frontend", "desktop", "renderer_pixman"]
 
 [build-dependencies]
-prost-build = "0.13"
+prost-build = "0.14"
