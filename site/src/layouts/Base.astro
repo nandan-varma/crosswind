@@ -1,10 +1,33 @@
 ---
 import '../styles/global.css';
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+interface Props { title: string; description: string; noindex?: boolean; jsonLd?: object }
+const { title, description, noindex = false, jsonLd } = Astro.props;
 const here = Astro.url.pathname;
+const site = Astro.site ?? new URL('https://crosswind.nandan.fyi');
 const pageTitle = title === 'Crosswind' ? 'Crosswind: Linux apps as Mac apps' : `${title} · Crosswind`;
-const image = new URL('/images/store.png', Astro.site);
+const canonical = new URL(here, site);
+const image = new URL('/images/store.png', site);
+const author = { '@type': 'Person', name: 'Nandan Varma', url: 'https://www.nandan.fyi' };
+const structuredData = jsonLd ?? (here === '/'
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'Crosswind',
+      description,
+      url: canonical,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'macOS 27 or later',
+      author,
+    }
+  : {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: pageTitle,
+      description,
+      url: canonical,
+      author,
+      isPartOf: { '@type': 'WebSite', name: 'Crosswind', url: site },
+    });
 ---
 <!doctype html>
 <html lang="en">
@@ -15,7 +38,7 @@ const image = new URL('/images/store.png', Astro.site);
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)" />
-    <link rel="canonical" href={new URL(here, Astro.site)} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -23,9 +46,13 @@ const image = new URL('/images/store.png', Astro.site);
     <meta property="og:site_name" content="Crosswind" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={new URL(here, Astro.site)} />
+    <meta property="og:url" content={canonical} />
     <meta property="og:image" content={image} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -49,6 +76,7 @@ const image = new URL('/images/store.png', Astro.site);
           <li><a href="/docs/security/">Security</a></li>
           <li><a href="https://github.com/nandan-varma/crosswind/issues">Issues</a></li>
           <li><a href="https://github.com/nandan-varma/crosswind">Source</a></li>
+          <li><a href="https://www.nandan.fyi/projects/crosswind">by Nandan Varma</a></li>
         </ul>
       </div>
     </footer>
